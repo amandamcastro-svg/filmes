@@ -1,0 +1,106 @@
+<h1>Biblioteca Pessoal</h1>
+
+<input type="text" placeholder="Digite o título do livro" id="livro">
+<input type="text" placeholder="Digite o nome do autor" id="autor">
+
+<button onclick="cadastrar()">Cadastrar</button>
+<button onclick="entrar()">Entrar</button>
+<button onclick="visualizar()">Visualizar</button>
+
+<div id="lista"></div>
+
+<script>
+    let _livros = JSON.parse(localStorage.getItem('livros')) || [];
+
+    function cadastrar() {
+        let titulo = document.getElementById('livro').value;
+        let autor = document.getElementById('autor').value;
+
+        let livro = {
+            titulo,
+            autor
+        };
+
+        let existe = _livros.some(l =>
+            l.titulo === titulo && l.autor === autor
+        );
+
+        if (existe) {
+            alert('O livro já foi cadastrado');
+            return;
+        }
+
+        _livros.push(livro);
+        localStorage.setItem('livros', JSON.stringify(_livros));
+
+        alert('Livro cadastrado com sucesso!');
+        visualizar();
+    }
+
+    function visualizar() {
+        let lista = document.getElementById('lista');
+        lista.innerHTML = '';
+
+        _livros.forEach((livro, i) => {
+            lista.innerHTML += `
+                <strong>Livro:</strong> ${livro.titulo}<br>
+                <strong>Autor:</strong> ${livro.autor}<br>
+
+                <button onclick="editar(${i})">
+                    Editar
+                </button>
+
+                <button onclick="deletar(${i})">
+                    Deletar
+                </button>
+
+                <hr>
+            `;
+        });
+    }
+
+    function editar(i) {
+        let novoLivro = prompt(
+            'Digite o novo livro:',
+            _livros[i].titulo
+        );
+
+        let novoAutor = prompt(
+            'Digite o novo autor:',
+            _livros[i].autor
+        );
+
+        if (novoLivro && novoAutor) {
+            _livros[i].titulo = novoLivro;
+            _livros[i].autor = novoAutor;
+
+            localStorage.setItem('livros', JSON.stringify(_livros));
+            visualizar();
+        }
+    }
+
+    function deletar(i) {
+        if (confirm('Deseja realmente deletar este livro?')) {
+            _livros.splice(i, 1);
+            localStorage.setItem('livros', JSON.stringify(_livros));
+            visualizar();
+        }
+    }
+
+    function entrar() {
+        let titulo = document.getElementById('livro').value;
+        let autor = document.getElementById('autor').value;
+
+        let existe = _livros.some(l =>
+            l.titulo === titulo && l.autor === autor
+        );
+
+        if (existe) {
+            alert('Livro encontrado!');
+        } else {
+            alert('Livro não encontrado!');
+        }
+    }
+
+    visualizar();
+</script>
